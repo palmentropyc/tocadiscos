@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="190mm" height="270mm" viewBox="0 0 760 1080">
+<style>text{font-family:Arial,sans-serif;fill:#173346;font-size:15px}.h{font-size:23px;font-weight:bold}.b{font-weight:bold;letter-spacing:1px}.w{fill:white}.s{font-size:13px}</style>
+<defs><pattern id="holes" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.7" fill="#778692"/></pattern></defs>
+<rect width="760" height="1080" fill="#fff"/>
+<text x="60" y="34" class="h">Tocadiscos · plantilla de montaje</text>
+<text x="60" y="59">Interior de 16 × 11 cm · altura libre 6 cm · imprimir al 100 % sin ajustar</text>
+<rect x="60" y="90" width="640" height="440" rx="18" fill="#f3f5f4" stroke="#68818e" stroke-width="2"/>
+<text x="86" y="119" class="b">BASE · VISTA SUPERIOR</text>
+<rect x="95" y="151" width="212" height="328" rx="9" stroke="#7899a4" fill="white"/>
+<rect x="105" y="163" width="192" height="303" fill="url(#holes)"/>
+<path d="M201 155V475" stroke="#cfd6dd" stroke-width="10"/>
+<path d="M112 160V470" stroke="#db6456" stroke-width="2"/><path d="M132 160V470" stroke="#3979a3" stroke-width="2"/>
+<rect x="100" y="285" width="202" height="58" fill="white"/>
+<text x="201" y="310" text-anchor="middle" class="b">Protoboard</text><text x="201" y="330" text-anchor="middle">≈ 82 × 53 mm</text>
+<path d="M553 72V172" stroke="#233f54" stroke-width="12"/><rect x="527" y="116" width="52" height="56" rx="6" fill="#233f54"/>
+<text x="578" y="116">USB</text>
+<rect x="485" y="170" width="136" height="232" fill="#253b46" rx="10"/>
+<rect x="501" y="343" width="104" height="51" rx="4" fill="#496158"/>
+<text x="553" y="374" text-anchor="middle" class="w">Antena</text>
+<text x="553" y="277" class="w b" text-anchor="middle">ESP32</text><text x="553" y="301" class="w s" text-anchor="middle">Zona reservada</text>
+<rect x="341" y="425" width="128" height="52" rx="4" fill="#286791"/>
+<circle cx="369" cy="451" r="22" fill="#223442"/><circle cx="369" cy="451" r="5" fill="#fff"/>
+<text x="397" y="456" class="w s">Buzzer</text>
+<text x="95" y="510">Deja espacio para que los cables suban a la tapa sin tirar de los pines.</text>
+<text x="60" y="568" class="b">TAPA · VISTA DESDE DENTRO</text>
+<rect x="60" y="590" width="640" height="440" rx="18" fill="#fbf4e7" stroke="#af9469" stroke-width="2"/>
+<rect x="210" y="702" width="340" height="216" rx="16" stroke="#876535" stroke-width="2" stroke-dasharray="6 5" fill="#fffdf7"/>
+<text x="380" y="631" text-anchor="middle">Fija el lector con cinta fina. Los pines miran al interior.</text>
+<text x="380" y="655" text-anchor="middle">Centra la espiral de la antena bajo la tarjeta.</text>
+<rect x="300" y="730" width="160" height="260" rx="8" fill="#236590"/>
+<g fill="none" stroke="#9edfcc" stroke-width="3">
+<rect x="308" y="738" width="144" height="144" rx="8"/>
+<rect x="315" y="745" width="130" height="130" rx="8"/>
+<rect x="322" y="752" width="116" height="116" rx="8"/></g>
+<text x="380" y="816" text-anchor="middle" class="w b">NFC</text>
+<text x="380" y="930" text-anchor="middle" class="w">PN532</text>
+<rect x="314" y="949" width="132" height="31" fill="#18374a"/>
+<text x="380" y="970" text-anchor="middle" class="w s">Conectores</text>
+<text x="484" y="785" class="s">Tarjeta</text><text x="484" y="805" class="s">85 × 54</text><text x="484" y="825" class="s">mm</text>
+<path d="M60 1065v-10h200v10" stroke="#173346" stroke-width="2" fill="none"/>
+<text x="272" y="1060" class="s">Control de 5 cm · ESP32 y lector aproximados. No usar para taladrar.</text>
+</svg>

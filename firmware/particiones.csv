@@ -1,0 +1,8 @@
+# ESP32 de 4 MB sin OTA. Aplicación de 2 MB (Bluetooth clásico, wifi, TLS,
+# web y MP3 ocupan 1,52 MB). El resto, 1,94 MB, es LittleFS para la
+# configuración (wifi, Spotify, colección, vínculos, Bluetooth) y los MP3.
+# Name,   Type, SubType,  Offset,   Size
+nvs,      data, nvs,      0x9000,   0x5000
+otadata,  data, ota,      0xe000,   0x2000
+app0,     app,  ota_0,    0x10000,  0x200000
+spiffs,   data, spiffs,   0x210000, 0x1F0000

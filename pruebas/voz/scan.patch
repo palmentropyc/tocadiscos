@@ -1,0 +1,60 @@
+diff --git a/src/BluetoothA2DPSource.cpp b/src/BluetoothA2DPSource.cpp
+index 37934f0..65a714b 100644
+--- a/src/BluetoothA2DPSource.cpp
++++ b/src/BluetoothA2DPSource.cpp
+@@ -355,16 +355,18 @@ void BluetoothA2DPSource::filter_inquiry_scan_result(
+         break;
+     }
+   }
+-  /* search for device with MAJOR service class as "rendering" in COD */
+-  if (!esp_bt_gap_is_valid_cod(cod) || !is_valid_cod_service(cod)) {
+-    ESP_LOGI(BT_AV_TAG, "--Compatiblity: Incompatible");
+-    return;
+-  }
+-
+-  /* search for target device in its Extended Inqury Response */
+-  if (eir) {
+-    ESP_LOGI(BT_AV_TAG, "--Compatiblity: Compatible");
+-    get_name_from_eir(eir, s_peer_bdname, nullptr);
++  {
++    s_peer_bdname[0]=0;
++    if (!get_name_from_eir(eir,s_peer_bdname,nullptr)) {
++      for (int j=0;j<param->disc_res.num_prop;j++){
++        auto prop=&param->disc_res.prop[j];
++        if(prop->type==ESP_BT_GAP_DEV_PROP_BDNAME && prop->val && prop->len>0){
++          size_t n=prop->len > ESP_BT_GAP_MAX_BDNAME_LEN ? ESP_BT_GAP_MAX_BDNAME_LEN : prop->len;
++          memcpy(s_peer_bdname,prop->val,n);
++          s_peer_bdname[n]=0;
++        }
++      }
++    }
+     ESP_LOGI(BT_AV_TAG, "--Name: %s", s_peer_bdname);
+
+     // check ssid names from provided list
+@@ -421,7 +423,7 @@ void BluetoothA2DPSource::app_gap_callback(esp_bt_gap_cb_event_t event,
+           if (!is_end){
+             ESP_LOGI(BT_AV_TAG,
+                     "Device discovery failed, continue to discover...");
+-            esp_bt_gap_start_discovery(ESP_BT_INQ_MODE_GENERAL_INQUIRY, 10, 0);
++            esp_bt_gap_start_discovery(ESP_BT_INQ_MODE_GENERAL_INQUIRY, 4, 0);
+           }
+         }
+       } else if (param->disc_st_chg.state == ESP_BT_GAP_DISCOVERY_STARTED) {
+@@ -598,7 +600,7 @@ void BluetoothA2DPSource::av_hdl_stack_evt(uint16_t event, void *p_param) {
+       } else {
+         ESP_LOGI(BT_AV_TAG, "Starting device discovery...");
+         s_a2d_state = APP_AV_STATE_DISCOVERING;
+-        esp_bt_gap_start_discovery(ESP_BT_INQ_MODE_GENERAL_INQUIRY, 10, 0);
++        esp_bt_gap_start_discovery(ESP_BT_INQ_MODE_GENERAL_INQUIRY, 4, 0);
+       }
+       // create and start heart beat timer
+       int tmr_id = 0;
+@@ -771,7 +773,7 @@ bool BluetoothA2DPSource::handle_reconnect_logic() {
+     reconnect_status = NoReconnect;
+     reconnect_retries = max_reconnect_retries;
+     s_a2d_state = APP_AV_STATE_DISCOVERING;
+-    esp_bt_gap_start_discovery(ESP_BT_INQ_MODE_GENERAL_INQUIRY, 10, 0);
++    esp_bt_gap_start_discovery(ESP_BT_INQ_MODE_GENERAL_INQUIRY, 4, 0);
+     return false;
+   }
+   return false;

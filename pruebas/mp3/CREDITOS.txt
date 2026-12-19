@@ -1,0 +1,6 @@
+track2.mp3 - Monkeys Spinning Monkeys - Kevin MacLeod (incompetech.com)
+https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400011
+track3.mp3 - Fluffing a Duck - Kevin MacLeod (incompetech.com)
+https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100768
+Ambas pistas convertidas a mono, 22050 Hz, 48 kbps y ganancia de -4 dB. Licencia Creative Commons Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/

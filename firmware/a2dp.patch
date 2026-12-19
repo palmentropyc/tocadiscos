@@ -1,0 +1,137 @@
+diff --git a/src/BluetoothA2DPSource.cpp b/src/BluetoothA2DPSource.cpp
+index 37934f0..6d82719 100644
+--- a/src/BluetoothA2DPSource.cpp
++++ b/src/BluetoothA2DPSource.cpp
+@@ -355,16 +355,18 @@ void BluetoothA2DPSource::filter_inquiry_scan_result(
+         break;
+     }
+   }
+-  /* search for device with MAJOR service class as "rendering" in COD */
+-  if (!esp_bt_gap_is_valid_cod(cod) || !is_valid_cod_service(cod)) {
+-    ESP_LOGI(BT_AV_TAG, "--Compatiblity: Incompatible");
+-    return;
+-  }
+-
+-  /* search for target device in its Extended Inqury Response */
+-  if (eir) {
+-    ESP_LOGI(BT_AV_TAG, "--Compatiblity: Compatible");
+-    get_name_from_eir(eir, s_peer_bdname, nullptr);
++  {
++    s_peer_bdname[0]=0;
++    if (!get_name_from_eir(eir,s_peer_bdname,nullptr)) {
++      for (int j=0;j<param->disc_res.num_prop;j++){
++        auto prop=&param->disc_res.prop[j];
++        if(prop->type==ESP_BT_GAP_DEV_PROP_BDNAME && prop->val && prop->len>0){
++          size_t n=prop->len > ESP_BT_GAP_MAX_BDNAME_LEN ? ESP_BT_GAP_MAX_BDNAME_LEN : prop->len;
++          memcpy(s_peer_bdname,prop->val,n);
++          s_peer_bdname[n]=0;
++        }
++      }
++    }
+     ESP_LOGI(BT_AV_TAG, "--Name: %s", s_peer_bdname);
+ 
+     // check ssid names from provided list
+@@ -418,10 +420,12 @@ void BluetoothA2DPSource::app_gap_callback(esp_bt_gap_cb_event_t event,
+           esp_a2d_connect(peer_bd_addr);
+         } else {
+           // not discovered, continue to discover
+-          if (!is_end){
++          if (s_a2d_state == APP_AV_STATE_DISCOVERING && !scan_wanted) {
++            s_a2d_state = APP_AV_STATE_UNCONNECTED;
++          } else if (!is_end && scan_wanted){
+             ESP_LOGI(BT_AV_TAG,
+                     "Device discovery failed, continue to discover...");
+-            esp_bt_gap_start_discovery(ESP_BT_INQ_MODE_GENERAL_INQUIRY, 10, 0);
++            esp_bt_gap_start_discovery(ESP_BT_INQ_MODE_GENERAL_INQUIRY, 4, 0);
+           }
+         }
+       } else if (param->disc_st_chg.state == ESP_BT_GAP_DISCOVERY_STARTED) {
+@@ -436,6 +440,7 @@ void BluetoothA2DPSource::app_gap_callback(esp_bt_gap_cb_event_t event,
+     case ESP_BT_GAP_RMT_SRVC_REC_EVT:
+       break;
+     case ESP_BT_GAP_AUTH_CMPL_EVT: {
++      if (auth_callback) auth_callback(param->auth_cmpl.stat == ESP_BT_STATUS_SUCCESS);
+       if (param->auth_cmpl.stat == ESP_BT_STATUS_SUCCESS) {
+         ESP_LOGI(BT_AV_TAG, "authentication success: %s",
+                  param->auth_cmpl.device_name);
+@@ -587,10 +592,13 @@ void BluetoothA2DPSource::av_hdl_stack_evt(uint16_t event, void *p_param) {
+        * by the peer device. */
+       // esp_bt_gap_set_scan_mode(ESP_BT_NON_CONNECTABLE,
+       // ESP_BT_NON_DISCOVERABLE);
+-      delay_ms(10000);
++      delay_ms(start_idle ? 300 : 10000);
+       set_scan_mode_connectable(false);
+ 
+-      if (reconnect_status == AutoReconnect && has_last_connection()) {
++      if (start_idle) {
++        scan_wanted = false;
++        s_a2d_state = APP_AV_STATE_UNCONNECTED;
++      } else if (reconnect_status == AutoReconnect && has_last_connection()) {
+         ESP_LOGW(BT_AV_TAG, "Reconnecting to %s", to_str(last_connection));
+         memcpy(peer_bd_addr, last_connection, ESP_BD_ADDR_LEN);
+         connect_to(last_connection);
+@@ -598,7 +606,7 @@ void BluetoothA2DPSource::av_hdl_stack_evt(uint16_t event, void *p_param) {
+       } else {
+         ESP_LOGI(BT_AV_TAG, "Starting device discovery...");
+         s_a2d_state = APP_AV_STATE_DISCOVERING;
+-        esp_bt_gap_start_discovery(ESP_BT_INQ_MODE_GENERAL_INQUIRY, 10, 0);
++        esp_bt_gap_start_discovery(ESP_BT_INQ_MODE_GENERAL_INQUIRY, 4, 0);
+       }
+       // create and start heart beat timer
+       int tmr_id = 0;
+@@ -771,7 +779,7 @@ bool BluetoothA2DPSource::handle_reconnect_logic() {
+     reconnect_status = NoReconnect;
+     reconnect_retries = max_reconnect_retries;
+     s_a2d_state = APP_AV_STATE_DISCOVERING;
+-    esp_bt_gap_start_discovery(ESP_BT_INQ_MODE_GENERAL_INQUIRY, 10, 0);
++    esp_bt_gap_start_discovery(ESP_BT_INQ_MODE_GENERAL_INQUIRY, 4, 0);
+     return false;
+   }
+   return false;
+diff --git a/src/BluetoothA2DPSource.h b/src/BluetoothA2DPSource.h
+index 8f12c03..505721c 100644
+--- a/src/BluetoothA2DPSource.h
++++ b/src/BluetoothA2DPSource.h
+@@ -102,6 +102,9 @@ static const char* APP_AV_STATE_STR[] = {
+  */
+ 
+ class BluetoothA2DPSource : public BluetoothA2DPCommon {
++  bool start_idle = false;
++  void (*auth_callback)(bool ok) = nullptr;
++  volatile bool scan_wanted = true;
+   friend void ccall_a2d_app_heart_beat(TIMER_ARG_TYPE arg);
+   friend void ccall_bt_app_av_sm_hdlr(uint16_t event, void* param);
+   friend void ccall_bt_av_hdl_avrc_ct_evt(uint16_t event, void* param);
+@@ -117,6 +120,32 @@ class BluetoothA2DPSource : public BluetoothA2DPCommon {
+   /// Destructor
+   ~BluetoothA2DPSource();
+ 
++  /// Tocadiscos: start the stack without discovery or reconnection
++  virtual void set_start_idle(bool idle) { start_idle = idle; }
++  /// Tocadiscos: connect only to this address
++  virtual bool connect_target(esp_bd_addr_t peer) {
++    memcpy(peer_bd_addr, peer, ESP_BD_ADDR_LEN);
++    set_last_connection(peer);
++    s_connecting_heatbeat_count = 0;
++    s_a2d_state = APP_AV_STATE_CONNECTING;
++    return connect_to(peer);
++  }
++  /// Tocadiscos: explicit discovery used only to choose a speaker
++  virtual void start_scan(bool active) {
++    scan_wanted = active;
++    if (active && s_a2d_state == APP_AV_STATE_UNCONNECTED) {
++      s_a2d_state = APP_AV_STATE_DISCOVERING;
++      esp_bt_gap_start_discovery(ESP_BT_INQ_MODE_GENERAL_INQUIRY, 4, 0);
++    } else if (!active && s_a2d_state == APP_AV_STATE_DISCOVERING) {
++      esp_bt_gap_cancel_discovery();
++      s_a2d_state = APP_AV_STATE_UNCONNECTED;
++    }
++  }
++  /// Tocadiscos: result of each authentication
++  virtual void set_auth_callback(void (*cb)(bool ok)) { auth_callback = cb; }
++  /// Tocadiscos: idle, discovering, connecting, connected or disconnecting
++  virtual int app_state() { return s_a2d_state; }
++
+   /// activate Secure Simple Pairing
+   virtual void set_ssp_enabled(bool active) { this->ssp_enabled = active; }
+ 

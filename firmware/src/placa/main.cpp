@@ -414,7 +414,7 @@ void tareaProductor(void*) {
 }
 
 // ---------- Consola serie: provisión y migración por USB ----------
-// TD INFO | TD LS | TD GET <n> | TD PUT <n> <bytes> | TD RM <n> | TD PAIR | TD TLS | TD BENCH <id> | TD BEEP [Hz] | TD DIAG [FIN] | TD REBOOT
+// TD INFO | TD LS | TD GET <n> | TD PUT <n> <bytes> | TD RM <n> | TD PAIR | TD TLS | TD BENCH <id> | TD BEEP [Hz] | TD AUDIOS | TD DIAG [FIN] | TD REBOOT
 static bool nombrePermitido(const std::string& n, bool audio_ok) {
   static const char* conf[] = {"wifi.json", "auth.json", "cards.json", "vinculos.json", "bt.json", "lugares.json", "audios.json", "nombre.txt"};
   for (auto* c : conf) if (n == c) return true;
@@ -450,6 +450,13 @@ void consola() {
         for (File f = d.openNextFile(); f; f = d.openNextFile())
           if (!f.isDirectory()) Serial.printf(" %s:%u", f.path(), (unsigned)f.size());
       }
+      if (medios.sd())  // microSD: raíz y /mp3, carpetas con «/» final; para ver nombres que la lista de audios salta
+        for (const char* dir : {"/", "/mp3"}) {
+          File d = SD.open(dir);
+          if (!d || !d.isDirectory()) continue;
+          for (File f = d.openNextFile(); f; f = d.openNextFile())
+            Serial.printf(" sd:%s%s:%u", f.path(), f.isDirectory() ? "/" : "", (unsigned)f.size());
+        }
       Serial.println();
     } else if (o == "GET" && nombrePermitido(nom, false)) {
       std::string s;
@@ -544,6 +551,11 @@ void consola() {
         delay(600);
       }
       Serial.println("TD OK");
+    } else if (o == "AUDIOS") {  // la misma lista que ve la web, con el motivo de los no válidos
+      Serial.print("TD AUDIOS");
+      for (auto& x : medios.listar(almacen))
+        Serial.printf(" %s:%u:%u:%d:%s", x.id.c_str(), x.bytes, x.ms, x.valido, x.motivo.c_str());
+      Serial.println();
     } else if (o == "DIAG") {
       // La primera orden vuelve a preguntar al lector NFC y, si no estaba, a
       // la microSD; las siguientes solo leen el estado (y reintentan el lector

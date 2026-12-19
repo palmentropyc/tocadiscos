@@ -105,6 +105,8 @@ ESP32-A2DP se clona en `lib/` en el commit `83ea80a3` y se le aplica [`a2dp.patc
 
 La consola por USB (`herramientas/tocadiscos.py`) no necesita red. Abrir el puerto reinicia la placa. La herramienta mantiene DTR y RTS en reposo: en esta placa DTR está cableado a GPIO0, y una pulsación breve de BOOT alterna la música.
 
+`TD LS` lista también la microSD (raíz y `/mp3`, con los archivos que la lista de audios salta por el nombre, como los `._*` que crea macOS). `TD AUDIOS` ejecuta la misma lista de audios que la web y muestra id, bytes, duración, si es válido y el motivo si no lo es.
+
 `TD DIAG` (lo usa `tocadiscos.py diagnostico`) devuelve en JSON el estado del lector NFC con su versión, la microSD con tipo y tamaño, los dos botones y la tarjeta apoyada. La primera orden vuelve a preguntar al lector y, si no estaba, a la microSD. Las siguientes solo leen el estado y reintentan el lector si se cayó, sin las esperas crecientes del sondeo normal. Mientras dura el diagnóstico (60 s desde la última orden, o hasta `TD DIAG FIN`), las tarjetas y el botón no llegan al coordinador.
 
 | Orden | Qué hace |

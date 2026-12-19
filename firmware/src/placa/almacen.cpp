@@ -83,7 +83,7 @@ bool MediosFs::iniciarSd() {
 Bloques* MediosFs::abrir(const std::string& id) {
   if (!idLocalValido(id)) return nullptr;
   std::string a = "/a/" + id + ".mp3";
-  File f = LittleFS.open(a.c_str(), "r");
+  File f = LittleFS.exists(a.c_str()) ? LittleFS.open(a.c_str(), "r") : File();  // sin el aviso de «no existe» si está en la SD
   if (!f && sd_) f = SD.open(("/mp3/" + id + ".mp3").c_str(), "r");
   if (!f || f.isDirectory()) return nullptr;
   return new ArchivoFs(f);

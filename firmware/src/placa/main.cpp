@@ -552,8 +552,9 @@ void consola() {
       }
       Serial.println("TD OK");
     } else if (o == "AUDIOS") {  // la misma lista que ve la web, con el motivo de los no válidos
+      auto lista = medios.listar(almacen);  // analizar un audio nuevo tarda: la línea se escribe entera al final
       Serial.print("TD AUDIOS");
-      for (auto& x : medios.listar(almacen))
+      for (auto& x : lista)
         Serial.printf(" %s:%u:%u:%d:%s", x.id.c_str(), x.bytes, x.ms, x.valido, x.motivo.c_str());
       Serial.println();
     } else if (o == "DIAG") {

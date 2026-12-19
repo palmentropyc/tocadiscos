@@ -52,6 +52,7 @@ struct Analisis {
   uint32_t ms = 0, fotogramas = 0, bytes = 0;
   int hz = 0, canales = 0, kbps = 0;
   bool truncado = false;
+  bool reintentar = false;  // no se pudo analizar ahora (memoria): el resultado no es del archivo
 };
 
 // Recorre los fotogramas sin descodificar para validar y medir duración.

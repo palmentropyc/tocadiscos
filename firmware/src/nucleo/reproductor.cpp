@@ -86,7 +86,7 @@ Analisis analizar(Bloques& b) {
   a.bytes = (uint32_t)b.tamano();
   std::unique_ptr<uint8_t[]> buf(new (std::nothrow) uint8_t[ENTRADA]);
   std::unique_ptr<mp3dec_t> dec(new (std::nothrow) mp3dec_t);
-  if (!buf || !dec) { a.motivo = "Sin memoria para analizar el audio"; return a; }
+  if (!buf || !dec) { a.motivo = "Sin memoria para analizar el audio"; a.reintentar = true; return a; }
   mp3dec_init(dec.get());
   size_t lleno = 0, pos = 0, saltar = 0;
   bool agotado = false, primero = true;

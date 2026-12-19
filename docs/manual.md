@@ -277,7 +277,7 @@ Para cuentos o canciones en MP3 que suenan por Bluetooth:
 
 1. En **Ajustes → Altavoz Bluetooth de este lugar**, di «Alexa, empareja Bluetooth», pulsa **Buscar** y elige tu Echo enseguida.
 2. Al añadir una ficha, elige **Audio guardado en la placa (Bluetooth)** y sube el MP3 ahí mismo. Se guarda en la memoria de la placa.
-3. Con microSD: los MP3 no se suben desde la web. Cópialos desde el ordenador a una carpeta `mp3` en la raíz de la tarjeta. El nombre del archivo, sin `.mp3`, es su identificador: solo minúsculas, números, `-` y `_`, hasta 32 caracteres (por ejemplo, `cuento-luna.mp3`). Con la tarjeta puesta en el lector, esos audios aparecen en la misma lista que los de la placa al crear la ficha con **Audio guardado en la placa (Bluetooth)**. Si no salen, pulsa **Actualizar lista** en Ajustes. macOS deja junto a cada MP3 un archivo oculto que empieza por `._`; la placa lo ignora.
+3. Con microSD: los MP3 no se suben desde la web. Cópialos desde el ordenador a una carpeta `mp3` en la raíz de la tarjeta. El nombre del archivo, sin `.mp3`, es su identificador: solo minúsculas, números, `-` y `_`, hasta 32 caracteres (por ejemplo, `cuento-luna.mp3`). Con la tarjeta puesta en el lector, esos audios aparecen en la misma lista que los de la placa al crear la ficha con **Audio guardado en la placa (Bluetooth)**. Si no salen, o salen como «sin analizar todavía», pulsa **Actualizar lista** en Ajustes cuando no esté sonando ningún audio de la placa. macOS deja junto a cada MP3 un archivo oculto que empieza por `._`; la placa lo ignora.
 
 #### Cuánto cabe
 

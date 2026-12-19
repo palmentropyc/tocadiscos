@@ -54,6 +54,8 @@ Con la microSD montada, medido el 19 de diciembre de 2026: 59 kB en reposo. Mont
 
 `SD.begin` admite 5 archivos abiertos: con 2, listar la carpeta mientras sonaba un audio fallaba con «no free file descriptors», y abrir un audio mientras la web pedía la lista también. `MediosFs::revisarSd` vuelve a montar la tarjeta si `/sd/mp3` deja de responder (tarjeta cambiada en marcha o metida después de arrancar), como mucho cada 10 s y nunca con un audio suyo abierto. El remontaje en marcha está sin probar.
 
+Un análisis que falla por falta de memoria (por ejemplo, al pedir la lista mientras suena un audio) no se guarda en `audios.json`: el audio sale como «sin analizar todavía» y se analiza en la siguiente lista. Antes se guardaba como no válido y la web dejaba de ofrecerlo.
+
 El anillo de audio (20 kB) va a la IRAM, guardando cada muestra estéreo en una palabra de 32 bits. El decodificador (31,7 kB) y A2DP ocupan la DRAM. Las pilas se recortaron con lo medido en `pila_libre` de `/diag` durante TLS y audio:
 
 | Tarea | Pila | Pico de uso medido |

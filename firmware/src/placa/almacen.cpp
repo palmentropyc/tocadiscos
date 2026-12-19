@@ -147,7 +147,10 @@ std::vector<AudioInfo> MediosFs::listar(Almacen& cache) {
       a.bytes = f.size();
       f.close();
       JsonObject e = c[a.id];
-      if (!e.isNull() && e["b"] == a.bytes) {
+      // Cachés de versiones anteriores guardaban como no válido un análisis
+      // que falló por falta de memoria: se repite.
+      bool guardar = true;
+      if (!e.isNull() && e["b"] == a.bytes && (e["ok"] | false || strncmp(e["m"] | "", "Sin memoria", 11) != 0)) {
         a.ms = e["ms"]; a.hz = e["hz"]; a.canales = e["ch"]; a.valido = e["ok"]; a.motivo = e["m"] | "";
       } else {
         Bloques* b = abrir(a.id);
@@ -155,12 +158,20 @@ std::vector<AudioInfo> MediosFs::listar(Almacen& cache) {
           Analisis an = analizar(*b);
           cerrar(b);
           a.ms = an.ms; a.hz = an.hz; a.canales = an.canales; a.valido = an.valido; a.motivo = an.motivo;
+          guardar = !an.reintentar;
+        } else {
+          guardar = false;
         }
+        // Sin memoria (suena otro audio) o sin poder abrirlo: no es un fallo
+        // del archivo. No se guarda y se analiza en la siguiente lista.
+        if (!guardar) a.motivo = "Sin analizar todavía: actualiza la lista cuando no suene ningún audio";
         cambios = true;
       }
-      JsonObject o = nueva[a.id].to<JsonObject>();
-      o["b"] = a.bytes; o["ms"] = a.ms; o["hz"] = a.hz; o["ch"] = a.canales; o["ok"] = a.valido;
-      if (!a.motivo.empty()) o["m"] = a.motivo;
+      if (guardar) {
+        JsonObject o = nueva[a.id].to<JsonObject>();
+        o["b"] = a.bytes; o["ms"] = a.ms; o["hz"] = a.hz; o["ch"] = a.canales; o["ok"] = a.valido;
+        if (!a.motivo.empty()) o["m"] = a.motivo;
+      }
       v.push_back(a);
     }
   };

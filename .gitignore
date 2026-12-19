@@ -27,3 +27,6 @@ config/
 lugares.json
 bt*.json
 nombre.txt
+# caché de clangd
+.cache/
+compile_commands.json

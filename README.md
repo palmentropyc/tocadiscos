@@ -70,3 +70,7 @@ La instalación solo se ha probado en macOS.
 - Música de prueba de Kevin MacLeod (incompetech.com), bajo CC BY 4.0. Ver [los créditos](pruebas/mp3/CREDITOS.txt).
 
 Este proyecto no tiene relación con Spotify ni con Amazon.
+
+## Licencia
+
+El código de este proyecto se publica bajo la licencia MIT. Ver [LICENSE](LICENSE). Las dependencias mantienen sus propias licencias, listadas en [Créditos](#créditos).

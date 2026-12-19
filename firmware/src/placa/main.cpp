@@ -608,7 +608,9 @@ void setup() {
   delay(200);
   Serial.printf("\nTOCADISCOS %s\n", VERSION);
   if (!almacen.iniciar()) Serial.println("Sin LittleFS");
+  uint32_t h_sd = heap_caps_get_free_size(MALLOC_CAP_8BIT);
   medios.iniciarSd();
+  Serial.printf("Heap 8 bits antes de la microSD %u, después %u\n", h_sd, heap_caps_get_free_size(MALLOC_CAP_8BIT));
   acceso = new Acceso(almacen, reloj);
   web = new Web(*acceso, almacen, servicios);
   enlace = new Enlace(radio, almacen, reloj);

@@ -1,6 +1,7 @@
 #include "almacen.h"
 #include <ArduinoJson.h>
 #include <LittleFS.h>
+#include <sys/stat.h>
 #include <SD.h>
 #include <SPI.h>
 #include "nucleo/reproductor.h"
@@ -75,7 +76,7 @@ uint32_t AlmacenLfs::usado() { return LittleFS.usedBytes(); }
 
 bool MediosFs::iniciarSd() {
   hspi.begin(14, 32, 13, 26);
-  sd_ = SD.begin(26, hspi, 10000000, "/sd", 3);
+  sd_ = SD.begin(26, hspi, 10000000, "/sd", 2);  // 2 archivos abiertos: el audio y el que se analiza al listar
   if (!sd_) hspi.end();
   return sd_;
 }
@@ -83,7 +84,8 @@ bool MediosFs::iniciarSd() {
 Bloques* MediosFs::abrir(const std::string& id) {
   if (!idLocalValido(id)) return nullptr;
   std::string a = "/a/" + id + ".mp3";
-  File f = LittleFS.exists(a.c_str()) ? LittleFS.open(a.c_str(), "r") : File();  // sin el aviso de «no existe» si está en la SD
+  struct stat st;  // stat y no exists(): exists() abre el archivo y deja un aviso de «no existe» en el puerto serie
+  File f = stat(("/littlefs" + a).c_str(), &st) == 0 ? LittleFS.open(a.c_str(), "r") : File();
   if (!f && sd_) f = SD.open(("/mp3/" + id + ".mp3").c_str(), "r");
   if (!f || f.isDirectory()) return nullptr;
   return new ArchivoFs(f);

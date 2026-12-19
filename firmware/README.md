@@ -50,6 +50,8 @@ El heap que informa `ESP.getFreeHeap()` incluye unos 28 kB de IRAM que solo admi
 | Reproduciendo un MP3 por A2DP | 19–21 kB; mínimo de 10,7 kB |
 | Antes de estos ajustes, en reposo | 19 kB, y el TLS fallaba |
 
+Con la microSD montada, medido el 19 de diciembre de 2026: 59 kB en reposo. Montarla cuesta unos 7 kB (la caché del volumen, de 4 kB, y el contexto de FAT). Antes costaba unos 17 kB, porque cada uno de los 3 archivos abiertos posibles reservaba otros 4 kB de caché; al reproducir desde la tarjeta quedaban 3 kB y A2DP no llegaba a enviar audio. Ahora los archivos no tienen caché propia (`CONFIG_FATFS_PER_FILE_CACHE` desactivado) y `SD.begin` admite 2 abiertos. `TD BENCH` decodifica un MP3 mono de 44,1 kHz desde la tarjeta a 5,4 veces el tiempo real. La reproducción por A2DP desde la microSD sigue sin probar.
+
 El anillo de audio (20 kB) va a la IRAM, guardando cada muestra estéreo en una palabra de 32 bits. El decodificador (31,7 kB) y A2DP ocupan la DRAM. Las pilas se recortaron con lo medido en `pila_libre` de `/diag` durante TLS y audio:
 
 | Tarea | Pila | Pico de uso medido |
@@ -68,6 +70,7 @@ Los cambios en la configuración de ESP-IDF están en [`../herramientas/sdkconfi
 - Sin PSRAM, que esta placa no tiene.
 - mbedTLS con búferes dinámicos. Para eso hubo que quitar DTLS, que no se usa.
 - Búferes de transmisión wifi dinámicos y menos búferes de recepción.
+- FAT sin caché por archivo, para la microSD.
 - Pilas de Bluedroid y del bucle principal ajustadas a lo medido.
 - El anillo de audio y el decodificador solo existen mientras hay un MP3 abierto.
 

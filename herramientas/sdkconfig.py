@@ -35,6 +35,11 @@ CAMBIOS = {
     'CONFIG_MBEDTLS_ASYMMETRIC_CONTENT_LEN': 'y', 'CONFIG_MBEDTLS_SSL_IN_CONTENT_LEN': '16384',
     'CONFIG_MBEDTLS_SSL_OUT_CONTENT_LEN': '4096',
     'CONFIG_LWIP_MAX_SOCKETS': '10',
+    # microSD: sin caché propia por archivo (FF_FS_TINY). Con sectores de 4096
+    # cada archivo abierto reservaba 4 kB además de los 4 kB del volumen; con la
+    # SD montada quedaban 35 kB libres en vez de 65 y el decodificador no cabía.
+    # (Sectores de 512 ahorrarían más, pero la biblioteca SD de Arduino no compila.)
+    'CONFIG_FATFS_PER_FILE_CACHE': None,
     # Sin partición de volcado de fallos
     'CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH': None, 'CONFIG_ESP_COREDUMP_ENABLE_TO_NONE': 'y',
 }

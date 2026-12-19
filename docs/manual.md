@@ -277,7 +277,7 @@ Para cuentos o canciones en MP3 que suenan por Bluetooth:
 
 1. En **Ajustes → Altavoz Bluetooth de este lugar**, di «Alexa, empareja Bluetooth», pulsa **Buscar** y elige tu Echo enseguida.
 2. Al añadir una ficha, elige **Audio guardado en la placa (Bluetooth)** y sube el MP3 ahí mismo. Se guarda en la memoria de la placa.
-3. Con microSD: copia los MP3 desde el ordenador a una carpeta `mp3` en la raíz de la tarjeta. El nombre del archivo, sin `.mp3`, es su identificador: solo minúsculas, números, `-` y `_`, hasta 32 caracteres (por ejemplo, `cuento-luna.mp3`). Con la tarjeta puesta en el lector, esos audios aparecen en la lista al crear la ficha.
+3. Con microSD: los MP3 no se suben desde la web. Cópialos desde el ordenador a una carpeta `mp3` en la raíz de la tarjeta. El nombre del archivo, sin `.mp3`, es su identificador: solo minúsculas, números, `-` y `_`, hasta 32 caracteres (por ejemplo, `cuento-luna.mp3`). Con la tarjeta puesta en el lector, esos audios aparecen en la misma lista que los de la placa al crear la ficha con **Audio guardado en la placa (Bluetooth)**. Si no salen, pulsa **Actualizar lista** en Ajustes. macOS deja junto a cada MP3 un archivo oculto que empieza por `._`; la placa lo ignora.
 
 #### Cuánto cabe
 
@@ -295,7 +295,9 @@ En la práctica el límite no lo pone la tarjeta:
 - La placa guarda en su memoria la lista de todos los audios, y esa memoria es poca. Se ha probado con siete archivos, cuatro de ellos en la microSD. Con unas decenas no debería haber problema. Con cientos o miles no está probado, y la lista puede tardar mucho en cargar o no caber.
 - Desde la web, cada MP3 puede ocupar hasta 6 MB. En la microSD no hay ese límite.
 
-Estado de la microSD: la placa detecta el lector y la tarjeta, y lista sus archivos. La reproducción desde la microSD está programada, pero todavía no se ha probado en la placa. La reproducción desde la memoria de la placa sí está probada.
+La reproducción está probada desde la memoria de la placa y desde la microSD (un MP3 mono de 44,1 kHz y 46 segundos, entero y sin cortes).
+
+Para cambiar los audios de la microSD, desenchufa antes el tocadiscos. Si la sacas mientras suena un audio suyo, la reproducción falla.
 
 Se han probado MP3 en mono a 22 kHz y 48 kbps, y en estéreo a 44,1 kHz y 128 kbps.
 

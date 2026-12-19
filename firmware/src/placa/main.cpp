@@ -573,7 +573,7 @@ void consola() {
         d["nfc_fallos"] = sondeo.fallos();
         d["tarjeta"] = sondeo.uid();
       }
-      if (nuevo && !medios.sd() && medios.iniciarSd()) medios.listar(almacen);
+      if (nuevo) { medios.revisarSd(true); if (medios.sd()) medios.listar(almacen); }
       d["sd"] = medios.sd();
       if (medios.sd()) {
         uint8_t t = SD.cardType();

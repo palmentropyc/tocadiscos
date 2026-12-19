@@ -11,8 +11,13 @@ namespace {
 
 class ArchivoFs : public Bloques {
  public:
-  explicit ArchivoFs(File f) : f_(f), n_(f.size()) {}
-  ~ArchivoFs() override { f_.close(); }
+  explicit ArchivoFs(File f, std::atomic<int>* abiertos = nullptr) : f_(f), n_(f.size()), abiertos_(abiertos) {
+    if (abiertos_) ++*abiertos_;
+  }
+  ~ArchivoFs() override {
+    f_.close();
+    if (abiertos_) --*abiertos_;
+  }
   size_t leer(uint8_t* d, size_t n) override {
     if (error_) return 0;
     size_t r = f_.read(d, n);
@@ -26,6 +31,7 @@ class ArchivoFs : public Bloques {
  private:
   File f_;
   size_t n_, pos_ = 0;
+  std::atomic<int>* abiertos_;
   bool error_ = false;
 };
 
@@ -76,9 +82,27 @@ uint32_t AlmacenLfs::usado() { return LittleFS.usedBytes(); }
 
 bool MediosFs::iniciarSd() {
   hspi.begin(14, 32, 13, 26);
-  sd_ = SD.begin(26, hspi, 10000000, "/sd", 2);  // 2 archivos abiertos: el audio y el que se analiza al listar
+  // 5 archivos abiertos: el que suena, y los de una lista desde la web y otra
+  // desde la consola (dos cada una al pasar de un archivo al siguiente). Sin
+  // caché por archivo (sdkconfig) cada hueco ocupa unos pocos bytes.
+  sd_ = SD.begin(26, hspi, 10000000, "/sd", 5);
   if (!sd_) hspi.end();
   return sd_;
+}
+
+void MediosFs::revisarSd(bool forzar) {
+  std::lock_guard<std::recursive_mutex> g(m_);
+  if (sd_abiertos_ > 0) return;
+  struct stat st;
+  if (!forzar) {
+    if (sd_ && stat("/sd/mp3", &st) == 0) return;
+    if (sd_revisada_ && millis() - sd_revisada_ < 10000) return;
+  }
+  uint32_t t0 = millis();
+  if (sd_) { SD.end(); hspi.end(); sd_ = false; }
+  iniciarSd();
+  sd_revisada_ = millis() ? millis() : 1;
+  Serial.printf("microSD: montaje %d en %u ms\n", sd_, (unsigned)(sd_revisada_ - t0));
 }
 
 Bloques* MediosFs::abrir(const std::string& id) {
@@ -86,9 +110,15 @@ Bloques* MediosFs::abrir(const std::string& id) {
   std::string a = "/a/" + id + ".mp3";
   struct stat st;  // stat y no exists(): exists() abre el archivo y deja un aviso de «no existe» en el puerto serie
   File f = stat(("/littlefs" + a).c_str(), &st) == 0 ? LittleFS.open(a.c_str(), "r") : File();
-  if (!f && sd_) f = SD.open(("/mp3/" + id + ".mp3").c_str(), "r");
+  if (f) return f.isDirectory() ? nullptr : new ArchivoFs(f);
+  std::lock_guard<std::recursive_mutex> g(m_);
+  std::string r = "/mp3/" + id + ".mp3";
+  revisarSd();
+  if (sd_ && stat(("/sd" + r).c_str(), &st) != 0 && sd_abiertos_ == 0) revisarSd(true);  // tarjeta cambiada en marcha
+  if (!sd_ || stat(("/sd" + r).c_str(), &st) != 0) return nullptr;
+  f = SD.open(r.c_str(), "r");
   if (!f || f.isDirectory()) return nullptr;
-  return new ArchivoFs(f);
+  return new ArchivoFs(f, &sd_abiertos_);
 }
 
 void MediosFs::cerrar(Bloques* b) { delete b; }
@@ -96,6 +126,8 @@ void MediosFs::cerrar(Bloques* b) { delete b; }
 uint32_t MediosFs::libre() { return LittleFS.totalBytes() - LittleFS.usedBytes(); }
 
 std::vector<AudioInfo> MediosFs::listar(Almacen& cache) {
+  std::lock_guard<std::recursive_mutex> g(m_);
+  revisarSd();
   std::vector<AudioInfo> v;
   JsonDocument c, nueva;
   std::string s;

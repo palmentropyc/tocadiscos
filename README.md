@@ -39,9 +39,9 @@ Es un prototipo que funciona en una casa, con una placa y un Echo Dot. Probado e
 - emparejamiento Bluetooth, que se recupera tras reiniciar;
 - web, vinculación del navegador y subida de MP3;
 - lector NFC, zumbador y botón de pausa y reanudación;
-- detección de la microSD.
+- microSD: detección y reproducción de un audio.
 
-Sin probar todavía en la placa: reproducir desde la microSD, seguir con el mismo artista desde el botón, el montaje en una caja, cortes de corriente y uso de varias horas. El detalle está en [la guía del firmware](firmware/README.md#resultados-en-la-placa--18-y-19-de-diciembre-de-2026).
+Sin probar todavía en la placa: cambiar la microSD con la placa encendida, seguir con el mismo artista desde el botón, el montaje en una caja, cortes de corriente y uso de varias horas. El detalle está en [la guía del firmware](firmware/README.md#resultados-en-la-placa--18-y-19-de-diciembre-de-2026).
 
 La instalación solo se ha probado en macOS.
 

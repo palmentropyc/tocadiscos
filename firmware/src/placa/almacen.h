@@ -2,6 +2,8 @@
 // microSD opcional por HSPI (D14, D32, D13, D26) con audios en /mp3/<id>.mp3.
 #pragma once
 #include <FS.h>
+#include <atomic>
+#include <mutex>
 #include "nucleo/interfaces.h"
 #include "nucleo/web.h"
 
@@ -20,6 +22,10 @@ class AlmacenLfs : public Almacen {
 class MediosFs : public Medios {
  public:
   bool iniciarSd();  // false si no hay tarjeta o lector
+  // Vuelve a montar la microSD si se cambió con la placa encendida o se metió
+  // después de arrancar. No hace nada mientras haya un audio de la tarjeta
+  // abierto, ni más de una vez cada 10 s (salvo con forzar).
+  void revisarSd(bool forzar = false);
   bool sd() const { return sd_; }
   Bloques* abrir(const std::string& id) override;
   void cerrar(Bloques* b) override;
@@ -34,6 +40,9 @@ class MediosFs : public Medios {
 
  private:
   bool sd_ = false;
+  std::atomic<int> sd_abiertos_{0};  // audios de la microSD abiertos ahora
+  uint32_t sd_revisada_ = 0;
+  std::recursive_mutex m_;  // listar y abrir, desde el bucle principal y la web
   File subida_;
   std::string id_subida_;
   bool fallo_subida_ = false;

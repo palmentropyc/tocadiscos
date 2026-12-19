@@ -50,7 +50,9 @@ El heap que informa `ESP.getFreeHeap()` incluye unos 28 kB de IRAM que solo admi
 | Reproduciendo un MP3 por A2DP | 19–21 kB; mínimo de 10,7 kB |
 | Antes de estos ajustes, en reposo | 19 kB, y el TLS fallaba |
 
-Con la microSD montada, medido el 19 de diciembre de 2026: 59 kB en reposo. Montarla cuesta unos 7 kB (la caché del volumen, de 4 kB, y el contexto de FAT). Antes costaba unos 17 kB, porque cada uno de los 3 archivos abiertos posibles reservaba otros 4 kB de caché; al reproducir desde la tarjeta quedaban 3 kB y A2DP no llegaba a enviar audio. Ahora los archivos no tienen caché propia (`CONFIG_FATFS_PER_FILE_CACHE` desactivado) y `SD.begin` admite 2 abiertos. `TD BENCH` decodifica un MP3 mono de 44,1 kHz desde la tarjeta a 5,4 veces el tiempo real. La reproducción por A2DP desde la microSD sigue sin probar.
+Con la microSD montada, medido el 19 de diciembre de 2026: 59 kB en reposo. Montarla cuesta unos 7 kB (la caché del volumen, de 4 kB, y el contexto de FAT). Antes costaba unos 17 kB, porque cada uno de los 3 archivos abiertos posibles reservaba otros 4 kB de caché; al reproducir desde la tarjeta quedaban 3 kB y A2DP no llegaba a enviar audio. Ahora los archivos no tienen caché propia (`CONFIG_FATFS_PER_FILE_CACHE` desactivado) y `SD.begin` admite 2 abiertos. `TD BENCH` decodifica un MP3 mono de 44,1 kHz desde la tarjeta a 5,4 veces el tiempo real. Reproduciéndolo por A2DP desde la microSD quedan 13,3 kB de 8 bits libres (mínimo 8,8 kB), y sus 46,5 s llegan enteros y sin faltas.
+
+`SD.begin` admite 5 archivos abiertos: con 2, listar la carpeta mientras sonaba un audio fallaba con «no free file descriptors», y abrir un audio mientras la web pedía la lista también. `MediosFs::revisarSd` vuelve a montar la tarjeta si `/sd/mp3` deja de responder (tarjeta cambiada en marcha o metida después de arrancar), como mucho cada 10 s y nunca con un audio suyo abierto. El remontaje en marcha está sin probar.
 
 El anillo de audio (20 kB) va a la IRAM, guardando cada muestra estéreo en una palabra de 32 bits. El decodificador (31,7 kB) y A2DP ocupan la DRAM. Las pilas se recortaron con lo medido en `pila_libre` de `/diag` durante TLS y audio:
 
@@ -242,10 +244,11 @@ Con el Echo Dot Salón, desde la web:
 | Zumbador pasivo en D25 | Melodías de aceptada, bloqueada, desconocida y error, oídas. |
 | Botón en D33 | Reproducir y pausar, cuatro pulsaciones seguidas correctas, unos 2,4 s cada una. |
 | microSD por HSPI | Lector y tarjeta FAT32 de 8 GB detectados junto al PN532. Spotify por TLS funciona con la tarjeta montada; quedan unos 80 kB de memoria libre. |
+| Audio desde la microSD por A2DP (19 dic) | MP3 mono de 44,1 kHz y 46,5 s desde `/mp3`: entero, 0 faltas, 13,3 kB libres mientras suena. |
 
 ## Pendiente de validación física
 
-- Reproducir un audio desde la microSD.
+- microSD: cambiar la tarjeta con la placa encendida, audios en estéreo y de varios minutos, y decenas de archivos.
 - Botón: seguir con el artista al acabar una canción.
 - Tarjetas de lista y de álbum con el uso diario.
 - Reinicio del Echo y corte de alimentación del ESP32 con cargador.

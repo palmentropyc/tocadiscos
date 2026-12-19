@@ -20,11 +20,15 @@ class Pn532 {
  public:
   explicit Pn532(BusSpi& bus) : bus_(bus) {}
   bool iniciar();  // false si no responde un PN532
+  // Versión del firmware del PN532 leída en el último iniciar() correcto (p. ej. 1.6).
+  uint8_t version() const { return ver_; }
+  uint8_t revision() const { return rev_; }
   // Una pasada. En Tarjeta deja el UID en hexadecimal mayúsculas.
   Lectura leer(std::string& uid);
 
  private:
   BusSpi& bus_;
+  uint8_t ver_ = 0, rev_ = 0;
   void io(const uint8_t* salida, size_t n, uint8_t* entrada = nullptr, size_t m = 0);
   bool recibir(uint8_t* d, size_t n);
   bool orden(uint8_t codigo, const uint8_t* params, size_t n, uint8_t* resp, size_t& largo);

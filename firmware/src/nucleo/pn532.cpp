@@ -58,6 +58,8 @@ bool Pn532::iniciar() {
   uint8_t r[60];
   size_t n;
   if (!orden(0x02, nullptr, 0, r, n) || !n || r[0] != 0x32) return false;
+  ver_ = n > 1 ? r[1] : 0;
+  rev_ = n > 2 ? r[2] : 0;
   static const uint8_t sam[] = {0x01, 0x14, 0x01}, reintentos[] = {0x05, 0xff, 0x01, 0x00};
   return orden(0x14, sam, 3, r, n) && orden(0x32, reintentos, 4, r, n);
 }

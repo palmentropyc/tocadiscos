@@ -17,6 +17,7 @@ GPIO0 (BOOT) y una pulsación breve de BOOT alterna la música.
   python herramientas/tocadiscos.py respaldo [carpeta]       # todos los JSON, a ../tocadiscos-privado/copias/<fecha>
   python herramientas/tocadiscos.py vincular                 # aprueba el navegador que pulsó Vincular (como BOOT)
   python herramientas/tocadiscos.py tls                      # memoria durante una consulta a Spotify, sin reproducir
+  python herramientas/tocadiscos.py diagnostico              # prueba guiada del cableado: lector, microSD, zumbador, botón
   python herramientas/tocadiscos.py reiniciar
 
 Puerto: --puerto o TOCADISCOS_PUERTO (por defecto /dev/cu.usbserial-0001).
@@ -96,6 +97,83 @@ class Placa:
         if not r.startswith('DATA '):
             raise SystemExit(r)
         return bytes.fromhex(r[5:])
+
+
+def diagnostico(placa):
+    """Prueba guiada del cableado. Mientras dura, tarjetas y botón no reproducen nada."""
+    def estado():
+        return json.loads(placa.orden('DIAG')[5:])
+
+    def si(pregunta):
+        try:
+            return input(pregunta + ' [S/n] ').strip().lower() in ('', 's', 'si', 'sí', 'y')
+        except EOFError:
+            return False
+
+    fallos = []
+
+    def resultado(ok, bien, mal):
+        print('   ✓ ' + bien if ok else '   ✗ ' + mal)
+        if not ok:
+            fallos.append(mal)
+
+    try:
+        d = estado()
+        print('\n1. Lector NFC (SCK→D18, MISO→D19, MOSI→D23, NSS→D27, 3V3→raíl +, GND→raíl −)')
+        resultado(d['nfc'], 'Responde (firmware del PN532 %s).' % d['nfc_version'],
+                  'El lector NFC no responde: revisa sus 6 cables (y los 2 de alimentación de la placa a los raíles) y que los interruptores estén en SET0=L, SET1=H (modo SPI).')
+
+        print('\n2. microSD (CS→D26, SCK→D14, MOSI→D13, MISO→D32, VCC→VIN de 5 V, GND→raíl −)')
+        resultado(d['sd'], 'Tarjeta %s de %s MB.' % (d.get('sd_tipo'), d.get('sd_mb')),
+                  'No se detecta la microSD: ¿está metida la tarjeta y formateada en FAT32? Revisa sus 6 cables; VCC va al pin de 5 V '
+                  '(VIN, «VN» junto al USB), no a 3V3. Si no usas microSD, ignora esto.')
+
+        print('\n3. Zumbador (I/O→D25, VCC→raíl +, GND→raíl −)')
+        for hz in (523, 659, 784):
+            placa.orden('BEEP %d' % hz)
+        resultado(si('   ¿Has oído tres notas subiendo?'), 'Suena.',
+                  'El zumbador no suena: revisa sus 3 cables. Si no lo has montado, ignora esto.')
+
+        print('\n4. Botón (una pata→D33, la otra→GND). Púlsalo varias veces en los próximos 10 s; también vale BOOT.')
+        pulsaciones, antes, fin = 0, False, time.time() + 10
+        while time.time() < fin:
+            d = estado()
+            ahora = d['boton'] or d['boot']
+            if ahora and not antes:
+                pulsaciones += 1
+            antes = ahora
+            print('\r   %-8s pulsaciones: %d   quedan %2d s ' % ('PULSADO' if ahora else 'suelto', pulsaciones, fin - time.time()),
+                  end='', flush=True)
+            time.sleep(0.1)
+        print()
+        resultado(pulsaciones > 0, '%d pulsaciones. Si contó más de las que hiciste, algún cable hace falso contacto.' % pulsaciones,
+                  'No se ha detectado ninguna pulsación: revisa los 2 cables del botón. Si no lo has montado, ignora esto.')
+
+        print('\n5. Tarjeta: acerca una al lector (15 s). No sonará nada.')
+        uid, fin = '', time.time() + 15
+        while time.time() < fin and not uid:
+            uid = estado()['tarjeta']
+            time.sleep(0.2)
+        resultado(bool(uid), 'Leída: %s.' % uid, 'No se ha leído ninguna tarjeta: acércala al centro del lector, sin metal cerca.')
+
+        if si('\n6. Prueba de falsos contactos: 20 s moviendo los cables uno a uno con el dedo. ¿Empezamos?'):
+            base, caidas, antes, fin = estado()['nfc_fallos'], 0, True, time.time() + 20
+            while time.time() < fin:
+                d = estado()
+                if antes and not d['nfc']:
+                    caidas += 1
+                antes = d['nfc']
+                print('\r   lector %-11s errores de lectura: %-4d botón %-8s quedan %2d s ' % (
+                    'OK' if d['nfc'] else 'CAÍDO', d['nfc_fallos'] - base, 'PULSADO' if d['boton'] else 'suelto',
+                    fin - time.time()), end='', flush=True)
+                time.sleep(0.2)
+            print()
+            resultado(not caidas, 'El lector no se ha caído.',
+                      'El lector se ha caído %d veces: el cable que movías en ese momento hace mal contacto.' % caidas)
+    finally:
+        placa.orden('DIAG FIN')
+
+    print('\nTodo correcto.' if not fallos else '\nRevisa:\n- ' + '\n- '.join(fallos))
 
 
 def main():
@@ -231,6 +309,8 @@ def main():
         raise SystemExit('Nadie pidió vincular en el minuto. Repite la orden.')
     elif a.orden == 'tls':
         print(placa.orden('TLS', espera=40))
+    elif a.orden == 'diagnostico':
+        diagnostico(placa)
     elif a.orden == 'reiniciar':
         print(placa.orden('REBOOT'))
     else:

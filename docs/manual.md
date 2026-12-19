@@ -198,6 +198,14 @@ python herramientas/tocadiscos.py info
 
 Debe responder con un bloque de datos donde aparezca `"nfc": true`. Si conectaste la microSD con una tarjeta dentro, también `"sd": true`.
 
+Para revisar todo el cableado, pieza a pieza, usa la prueba guiada:
+
+```sh
+python herramientas/tocadiscos.py diagnostico
+```
+
+Comprueba el lector NFC y la microSD, toca tres notas con el zumbador, te pide que pulses el botón y que acerques una tarjeta. Al final, durante 20 s, avisa si el lector se cae mientras mueves los cables uno a uno con el dedo. Así se encuentran los falsos contactos, habituales con cables Dupont. Mientras dura la prueba, las tarjetas y el botón no reproducen nada. Si falla algo, dice qué cables revisar.
+
 La herramienta busca la placa en `/dev/cu.usbserial-0001`. Si la tuya está en otro puerto (en Linux suele ser `/dev/ttyUSB0`), indícalo así:
 
 ```sh
@@ -350,6 +358,7 @@ Hay una [plantilla de reparto para una caja de 16 × 11 cm](../montaje.svg), hec
 |---|---|
 | El LED de la placa no se enciende al enchufarla | Un cortocircuito en el cableado. Desenchufa, quita todos los cables, comprueba que la placa sola se enciende y vuelve a cablear por pasos |
 | El ordenador no ve la placa | Cable USB solo de carga, o falta el controlador del chip CP2102 o CH340 |
+| Algo no responde y no sabes qué cable es | `tocadiscos.py diagnostico` prueba cada pieza y dice qué revisar |
 | `"nfc": false` | Interruptores del lector (SET0 en L, SET1 en H), o SCK, MISO, MOSI y NSS cambiados |
 | `"sd": false` | No hay tarjeta, no está en FAT32, o el lector está alimentado a 3,3 V en vez de a 5 V |
 | La web no abre en `tocadiscos.local` | Móvil en otra wifi, o red de 5 GHz. Prueba con la dirección IP que da `tocadiscos.py info` |

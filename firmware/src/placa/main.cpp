@@ -6,6 +6,7 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <LittleFS.h>
+#include <SD.h>
 #include <SPI.h>
 #include <WebServer.h>
 #include <WiFi.h>
@@ -82,6 +83,10 @@ std::mutex m_coord, m_tls;  // coordinador (bucle y web) y Spotify (una TLS cada
 uint32_t aprender_desde = 0;
 bool aprendiendo_ = false;
 uint32_t heap_minimo = UINT32_MAX;
+// Diagnóstico del cableado (TD DIAG): mientras dura, las tarjetas y el botón
+// solo se muestran, no reproducen nada. Caduca 60 s después de la última orden.
+uint32_t diag_hasta = 0;
+bool enDiagnostico() { return diag_hasta && (int32_t)(diag_hasta - millis()) > 0; }
 
 std::string echo_lugar;  // Echo del lugar actual; protegido por m_tls
 
@@ -409,7 +414,7 @@ void tareaProductor(void*) {
 }
 
 // ---------- Consola serie: provisión y migración por USB ----------
-// TD INFO | TD LS | TD GET <n> | TD PUT <n> <bytes> | TD RM <n> | TD PAIR | TD TLS | TD BENCH <id> | TD REBOOT
+// TD INFO | TD LS | TD GET <n> | TD PUT <n> <bytes> | TD RM <n> | TD PAIR | TD TLS | TD BENCH <id> | TD BEEP [Hz] | TD DIAG [FIN] | TD REBOOT
 static bool nombrePermitido(const std::string& n, bool audio_ok) {
   static const char* conf[] = {"wifi.json", "auth.json", "cards.json", "vinculos.json", "bt.json", "lugares.json", "audios.json", "nombre.txt"};
   for (auto* c : conf) if (n == c) return true;
@@ -473,8 +478,9 @@ void consola() {
       if (fallo || recibidos != n) { LittleFS.remove(destino.c_str()); Serial.println("TD ERR incompleto"); continue; }
       if (!audio) {  // configuración: escritura atómica y validación mínima
         LittleFS.remove(destino.c_str());
+        bool json = nom.size() > 5 && nom.compare(nom.size() - 5, 5, ".json") == 0;
         JsonDocument d;
-        if (deserializeJson(d, pequeno)) { Serial.println("TD ERR json"); continue; }
+        if (json && deserializeJson(d, pequeno)) { Serial.println("TD ERR json"); continue; }
         if (nom == "cards.json") {
           Coleccion c;
           std::string e;
@@ -538,6 +544,35 @@ void consola() {
         delay(600);
       }
       Serial.println("TD OK");
+    } else if (o == "DIAG") {
+      // La primera orden vuelve a preguntar al lector NFC y, si no estaba, a
+      // la microSD; las siguientes solo leen el estado (y reintentan el lector
+      // si se cayó), para ver en directo los falsos contactos al mover cables.
+      if (nom == "FIN") { diag_hasta = 0; Serial.println("TD OK"); continue; }
+      bool nuevo = !enDiagnostico();
+      diag_hasta = millis() + 60000;
+      if (!diag_hasta) diag_hasta = 1;
+      JsonDocument d;
+      {
+        std::lock_guard<std::mutex> g(m_coord);
+        if (nuevo || !sondeo.disponible()) hay_lector = sondeo.iniciar();  // sin esperas crecientes
+        d["nfc"] = hay_lector && sondeo.disponible();
+        d["nfc_version"] = String(pn532.version()) + "." + String(pn532.revision());
+        d["nfc_fallos"] = sondeo.fallos();
+        d["tarjeta"] = sondeo.uid();
+      }
+      if (nuevo && !medios.sd() && medios.iniciarSd()) medios.listar(almacen);
+      d["sd"] = medios.sd();
+      if (medios.sd()) {
+        uint8_t t = SD.cardType();
+        d["sd_tipo"] = t == CARD_SDHC ? "SDHC/SDXC" : t == CARD_SD ? "SD" : t == CARD_MMC ? "MMC" : "desconocido";
+        d["sd_mb"] = (uint32_t)(SD.cardSize() / (1024 * 1024));
+      }
+      d["boot"] = !digitalRead(PIN_BOTON);
+      d["boton"] = !digitalRead(PIN_BOTON_EXTERNO);
+      std::string js;
+      serializeJson(d, js);
+      Serial.printf("TD DIAG %s\n", js.c_str());
     } else if (o == "REBOOT") {
       Serial.println("TD OK");
       delay(100);
@@ -613,7 +648,7 @@ void loop() {
     if (hay_lector) {
       Sondeo::Cambio c = sondeo.paso();
       if (c.hay) Serial.printf("[%lu] Tarjeta %s\n", (unsigned long)millis(), c.uid.empty() ? "retirada" : c.uid.c_str());
-      if (c.hay && !servicios.aprendiendo()) {
+      if (c.hay && !servicios.aprendiendo() && !enDiagnostico()) {
         if (c.uid.empty()) coord->retirada();
         else coord->tarjeta(c.uid);
       }
@@ -621,7 +656,8 @@ void loop() {
   }
   // BOOT: 3 s con vinculación pendiente la confirma; pulsación breve alterna.
   // Ignorado los primeros 4 s: el reinicio por USB mueve DTR, cableado a GPIO0.
-  if (ahora > 4000 && (!digitalRead(PIN_BOTON) || !digitalRead(PIN_BOTON_EXTERNO))) {
+  if (enDiagnostico()) pulsado = false;  // TD DIAG: el botón solo se muestra
+  else if (ahora > 4000 && (!digitalRead(PIN_BOTON) || !digitalRead(PIN_BOTON_EXTERNO))) {
     if (!pulsado) { pulsado = true; desde = ahora; }
     if (ahora - desde >= 2000 && acceso->pendiente()) {
       if (web->boton()) { zumbador.aviso(Evento::Aceptada); Serial.println("Navegador vinculado"); }

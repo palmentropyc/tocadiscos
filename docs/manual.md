@@ -27,34 +27,49 @@ Para los audios propios (cuentos, canciones en MP3), el altavoz además debe ace
 
 ### Piezas obligatorias
 
-| Pieza | Para qué | La que se usó | Precio |
-|---|---|---|---|
-| Placa ESP32 | El cerebro: wifi, Bluetooth y el programa | Ver [qué placa sirve](#qué-placa-esp32-sirve). Recomendada: [ELEGOO ESP-32, pack de 3](https://www.amazon.es/dp/B0D8T3N7HQ) | 17,99 € (6 € cada una) |
-| Lector NFC PN532 | Lee las tarjetas | [Hailege PN532](https://www.amazon.es/dp/B0CJY2GQZ8) | 11,49 € |
-| Tarjetas NFC | Una por canción, lista o cuento | [30 tarjetas NTAG215](https://www.amazon.es/dp/B0GYPR1SF9) | 9,99 € |
-| Cables Dupont y protoboard | Unen las piezas sin soldar | [Kit con protoboard de 400 y 830 puntos y cables macho-hembra, macho-macho y hembra-hembra](https://www.amazon.es/dp/B0CFY493RG) | 10,99 € |
-| Cable USB de datos y cargador | Alimentación | Cualquier cargador de móvil | — |
+Casi todo se vende en packs de varias unidades. La última columna es la parte del pack que gasta un tocadiscos.
 
-Total de lo obligatorio: unos **50 €**, y sobran dos placas, tarjetas, cables y una protoboard. Con una placa suelta en vez del pack, unos 41 €.
-
-Sobre la alimentación:
-
-- La placa se alimenta por su conector USB (micro-USB o USB-C, según el modelo) con 5 V. Consume poco: vale cualquier cargador de móvil, o un puerto USB que dé corriente (el de una tele, una regleta con USB, una batería externa).
-- Para instalar el programa, el cable tiene que ser **de datos**. Algunos cables solo cargan: con ellos la placa se enciende, pero el ordenador no la ve.
+| Pieza | Para qué | La que se usó | Precio del pack | Lo que usa un tocadiscos |
+|---|---|---|---|---|
+| Placa ESP32 | El cerebro: wifi, Bluetooth y el programa | Ver [qué placa sirve](#qué-placa-esp32-sirve). Recomendada: [ELEGOO ESP-32, pack de 3](https://www.amazon.es/dp/B0D8T3N7HQ) | 17,99 € | 1 de 3: 6,00 € |
+| Lector NFC PN532 | Lee las tarjetas | [Hailege PN532](https://www.amazon.es/dp/B0CJY2GQZ8), 1 unidad | 11,49 € | 11,49 € |
+| Tarjetas NFC | Una por canción, lista o cuento | [30 tarjetas NTAG215](https://www.amazon.es/dp/B0GYPR1SF9) | 9,99 € | Las 30: 9,99 € (0,33 € cada una) |
+| Protoboard y cables Dupont | Unen las piezas sin soldar | [Kit con 2 protoboards (400 y 830 puntos) y 240 cables](https://www.amazon.es/dp/B0CFY493RG) | 10,99 € | 1 protoboard y unos 30 cables: 5,50 € |
+| Cargador USB y cable de datos | Alimentación | El cargador de un móvil | — | — |
 
 ### Piezas opcionales
 
-| Pieza | Para qué | La que se usó | Precio |
-|---|---|---|---|
-| Lector microSD | Guardar muchos audios propios. Sin él solo caben unos 5 minutos de cuentos en la propia placa. Ver [cuánto cabe](#cuánto-cabe) | [Módulo microSD SPI, pack de 3](https://www.amazon.es/dp/B0D8Q8N7NQ) | 6,23 € |
-| Tarjeta microSD | Va en el lector. De 32 GB como máximo y en formato FAT32 | Ejemplo: [PNY microSDHC de 32 GB](https://www.amazon.es/dp/B07R59FHVG) | 5,99 € |
-| Botón | Pausar, reanudar y seguir con más música sin tarjeta | [Pulsador metálico de 12 mm, pack de 4](https://www.amazon.es/dp/B0HBV8MNQV) | 9,99 € |
-| Zumbador | Pitidos al aceptar o rechazar una tarjeta | [Módulo zumbador pasivo de 3 pines, pack de 5](https://www.amazon.es/dp/B0D6SDRLKW) | 12,38 € |
-| Caja | Para que quede recogido | De madera o de cartón, ver [el apartado 6](#6-meterlo-en-una-caja) | — |
+| Pieza | Para qué | La que se usó | Precio del pack | Lo que usa un tocadiscos |
+|---|---|---|---|---|
+| Lector microSD | Guardar muchos audios propios. Sin él solo caben unos 5 minutos de cuentos en la propia placa. Ver [cuánto cabe](#cuánto-cabe) | [Módulo microSD SPI, pack de 3](https://www.amazon.es/dp/B0D8Q8N7NQ) | 6,23 € | 1 de 3: 2,08 € |
+| Tarjeta microSD | Va en el lector. De 32 GB como máximo y en formato FAT32 | Ejemplo: [PNY microSDHC de 32 GB](https://www.amazon.es/dp/B07R59FHVG) | 5,99 € | 5,99 € |
+| Botón | Pausar, reanudar y seguir con más música sin tarjeta | [Pulsador metálico de 12 mm, pack de 4](https://www.amazon.es/dp/B0HBV8MNQV) | 9,99 € | 1 de 4: 2,50 € |
+| Zumbador | Pitidos al aceptar o rechazar una tarjeta | [Módulo zumbador pasivo de 3 pines, pack de 5](https://www.amazon.es/dp/B0D6SDRLKW) | 12,38 € | 1 de 5: 2,48 € |
+| Caja | Para que quede recogido | De madera, de un bazar. Ver [el apartado 6](#6-meterlo-en-una-caja) | 7,50 € | 7,50 € |
 
 Sin las piezas opcionales, el tocadiscos funciona igual con tarjetas de Spotify. No hay que cambiar nada en el programa: es el mismo con ellas y sin ellas.
 
-**Sobre los enlaces.** Son los productos que se compraron para el prototipo, salvo la placa y la tarjeta microSD, que son ejemplos. No son enlaces de afiliado: nadie cobra si compras ahí. Todas las piezas son genéricas y se venden en cualquier tienda de electrónica, en AliExpress o en otras tiendas en línea. Los precios son los de Amazon España el 19 de diciembre de 2026 y cambian a menudo.
+### Cuánto cuesta
+
+| | Comprando los packs enteros | Lo que usa un tocadiscos |
+|---|---|---|
+| Solo lo obligatorio | 50,46 € | 32,98 € |
+| Con todo lo opcional y la caja | 92,55 € | 53,53 € |
+
+- La primera columna es lo que pagas en la tienda. Los packs no se venden sueltos.
+- La segunda es una cuenta teórica: reparte cada pack entre las unidades que trae. Sirve si vas a montar más de uno, si compras a medias con alguien o si ya tienes parte de las piezas.
+- Con lo que sobra de los packs (dos placas, una protoboard, cables, dos lectores microSD, tres botones y cuatro zumbadores) sale un segundo tocadiscos comprando solo otro lector NFC, otra tarjeta microSD y otra caja: unos 25 €. Las 30 tarjetas se pueden repartir entre los dos.
+
+### Otras cosas que hacen falta
+
+No son piezas del tocadiscos y lo normal es tenerlas ya en casa:
+
+- **Un cargador USB de móvil y su cable.** Cualquier cargador de 5 V vale: la placa consume poco. El cable tiene que tener el conector de tu placa: **micro-USB** en la ELEGOO y en la del prototipo, USB-C en otros modelos. También vale un puerto USB que dé corriente (el de una tele, una regleta con USB, una batería externa).
+- **Ese mismo cable, si es de datos**, para instalar el programa desde el ordenador. Algunos cables solo cargan: con ellos la placa se enciende, pero el ordenador no la ve.
+- **Cinta de doble cara o pegamento**, para fijar las piezas dentro de la caja.
+- **Un taladro y una broca de 12 mm para madera**, solo si pones el botón en la caja. Con el mismo taladro se hace el agujero del cable.
+
+**Sobre los enlaces.** Son los productos que se compraron para el prototipo, salvo la placa y la tarjeta microSD, que son ejemplos. No son enlaces de afiliado: nadie cobra si compras ahí. Todas las piezas son genéricas y se venden en cualquier tienda de electrónica, en AliExpress o en otras tiendas en línea. Los precios son los de Amazon España el 20 de diciembre de 2026 y cambian a menudo. La caja es de un bazar.
 
 ### Qué placa ESP32 sirve
 
@@ -343,14 +358,14 @@ La placa puede usarse en varias casas, cada una con su wifi, su altavoz y su cue
 
 ## 6. Meterlo en una caja
 
-Sirve cualquier caja de madera, cartón o plástico. Lo que hay que cuidar:
+Sirve cualquier caja de madera, cartón o plástico. La del prototipo es de madera, de un bazar, y costó 7,50 €. Lo que hay que cuidar:
 
 - **Nada de metal** entre el lector y la tarjeta. Una caja metálica no funciona.
 - **El lector NFC va pegado por dentro a la tapa**, con la antena (la cara del dibujo NFC) hacia arriba. Lee a través de unos milímetros de madera o cartón: con una tapa de 3 a 5 mm va bien. Pruébalo con cinta adhesiva antes de fijarlo.
-- **Un agujero para el cable USB** en un lateral. Si el conector de la placa queda cerca de la pared, el cable no tira de ella.
-- **El botón**, si lo pones, va en un agujero de 12 mm.
-- Fija la placa y la protoboard con cinta de doble cara para que los cables no se suelten al moverla. La protoboard ya trae adhesivo por debajo.
-- Antes de cerrar, pasa varias tarjetas y comprueba que las lee todas.
+- **Un agujero para el cable USB** en un lateral. Si el conector de la placa queda cerca de la pared, el cable no tira de ella. Mide el conector de tu cable antes de taladrar: tiene que pasar entero.
+- **El botón**, si lo pones, va en un agujero de 12 mm, hecho con una broca de 12 mm para madera. Se mete desde fuera y se aprieta por dentro con su tuerca.
+- **Fija la placa, la protoboard y los módulos** con cinta de doble cara o con pegamento, para que los cables no se suelten al mover la caja. La protoboard ya trae adhesivo por debajo. Con cinta se puede desmontar; con pegamento, no.
+- Antes de cerrar, pasa varias tarjetas y comprueba que las lee todas. Con el ordenador conectado, `python herramientas/tocadiscos.py diagnostico` revisa todo el cableado y avisa si algún cable se ha soltado al meterlo en la caja.
 
 Hay una [plantilla de reparto para una caja de 16 × 11 cm](../montaje.svg), hecha antes de montar el prototipo. Tómala como idea, no como plano probado.
 

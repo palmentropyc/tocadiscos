@@ -2,7 +2,7 @@
 
 Un tocadiscos de tarjetas para niños. Se pone una tarjeta encima de la caja y suena su canción, su lista o su cuento en el altavoz de casa. Se quita la tarjeta y se para.
 
-Dentro hay una placa ESP32 con un lector NFC. Cuesta unos 50 € en piezas y se monta sin soldar.
+Dentro hay una placa ESP32 con un lector NFC. Se monta sin soldar, con cables de pinchar. Las piezas obligatorias cuestan unos 50 € comprando los packs enteros, y con todo lo opcional y la caja, unos 93 €. Como los packs traen varias unidades, lo que gasta un tocadiscos son unos 33 € y 54 €.
 
 ![El prototipo: ESP32, lector NFC, lector microSD, zumbador y botón sobre una protoboard](docs/img/montaje.jpg)
 
@@ -26,9 +26,16 @@ Dentro hay una placa ESP32 con un lector NFC. Cuesta unos 50 € en piezas y se 
 | Placa ESP32 clásica (ESP32-WROOM-32) | Lector y tarjeta microSD, para muchos audios propios |
 | Lector NFC PN532 | Botón |
 | Tarjetas NFC | Zumbador |
-| Cables Dupont, protoboard y un cargador USB | Caja de madera o cartón |
+| Protoboard y cables Dupont | Caja de madera o cartón |
 
-Además: un altavoz con Spotify Connect, una cuenta de Spotify Premium, wifi de 2,4 GHz y un ordenador para la instalación. La lista completa, con enlaces y precios, está en [el manual](docs/manual.md#1-qué-hace-falta).
+Además:
+
+- un altavoz con Spotify Connect, una cuenta de Spotify Premium y wifi de 2,4 GHz;
+- un cargador USB de móvil con el cable de tu placa (micro-USB en la recomendada);
+- un ordenador para la instalación;
+- cinta de doble cara o pegamento para fijar las piezas en la caja, y un taladro con broca de 12 mm si pones el botón.
+
+La lista completa, con enlaces, precio de cada pack y coste por unidad, está en [el manual](docs/manual.md#1-qué-hace-falta).
 
 ## Estado
 
@@ -51,7 +58,7 @@ La instalación solo se ha probado en macOS.
 |---|---|
 | [`docs/`](docs/manual.md) | Manual de montaje e instalación. |
 | [`firmware/`](firmware/README.md) | El programa de la placa, en C++: Spotify, Bluetooth A2DP, MP3, web y NFC. Lleva pruebas que se ejecutan en el ordenador, sin placa. |
-| [`herramientas/`](herramientas/) | `compilar.sh` prepara y compila. `tocadiscos.py` configura y mantiene la placa por USB. |
+| [`herramientas/`](herramientas/) | `compilar.sh` prepara y compila. `tocadiscos.py` configura y mantiene la placa por USB, y trae una prueba guiada del cableado (`diagnostico`). |
 | [`micropython/`](micropython/README.md) | Primera versión, en MicroPython y solo con Spotify. Se conserva como referencia. |
 | [`pruebas/`](pruebas/README.md) | Prototipos de audio por Bluetooth que sirvieron de base al firmware. |
 | [`RASPBERRY.md`](RASPBERRY.md) | Alternativa con Raspberry Pi y notas de las primeras pruebas. |
